@@ -1,192 +1,170 @@
-import { useState, useRef } from "react";
-import { TiLocationArrow } from "react-icons/ti";
+import { useRef } from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { motion } from "framer-motion";
 
-export const BentoTilt = ({ children, className = "" }) => {
-  const [transformStyle, setTransformStyle] = useState("");
-  const itemRef = useRef(null);
+gsap.registerPlugin(ScrollTrigger);
 
-  const handleMouseMove = (event) => {
-    if (!itemRef.current) return;
+const weapons = [
+  {
+    name: "Escopeta Striker",
+    damage: 80,
+    role: "Corto alcance",
+    desc: "Devastadora en pasillos y puntos de estrangulamiento. Úsala en oleadas tempranas.",
+    image: "/img/striker.png",
+    stats: ["Cargador 12", "Retroceso alto", "Área amplia"],
+    gradient: "from-violet-500/30 via-fuchsia-500/10 to-transparent",
+  },
+  {
+    name: "Rifle M4A1",
+    damage: 75,
+    role: "Medio alcance",
+    desc: "Equilibrio entre precisión y cadencia. Ideal para sostener objetivos intermedios.",
+    image: "/img/Rifle_M4A1.png",
+    stats: ["Cadencia media", "Estable", "Alcance medio"],
+    gradient: "from-cyan-400/30 via-blue-500/15 to-transparent",
+  },
+  {
+    name: "Pistola Glock 17",
+    damage: 57,
+    role: "Respaldo",
+    desc: "Pistola confiable con daño consistente. Gran opción cuando quedas sin munición primaria.",
+    image: "/img/pistola.png",
+    stats: ["Semiautomática", "Ligera", "Recarga rápida"],
+    gradient: "from-emerald-400/25 via-teal-500/10 to-transparent",
+  },
+  {
+    name: "Granada",
+    damage: 100,
+    role: "Área",
+    desc: "Explosivo para limpiar grupos o hacer espacio en oleadas altas. Prioriza zombis pesados.",
+    image: "/img/granada.png",
+    stats: ["Radio 6m", "Alto empuje", "Cool-down corto"],
+    gradient: "from-amber-400/30 via-orange-500/15 to-transparent",
+  },
+];
 
-    const { left, top, width, height } =
-      itemRef.current.getBoundingClientRect();
-
-    const relativeX = (event.clientX - left) / width;
-    const relativeY = (event.clientY - top) / height;
-
-    const tiltX = (relativeY - 0.5) * 5;
-    const tiltY = (relativeX - 0.5) * -5;
-
-    const newTransform = `perspective(700px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale3d(.95, .95, .95)`;
-    setTransformStyle(newTransform);
-  };
-
-  const handleMouseLeave = () => {
-    setTransformStyle("");
-  };
-
-  return (
-    <div
-      ref={itemRef}
-      className={className}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      style={{ transform: transformStyle }}
-    >
-      {children}
-    </div>
-  );
+const cardMotion = {
+  rest: { y: 0, scale: 1, transition: { duration: 0.3 } },
+  hover: { y: -8, scale: 1.02, transition: { duration: 0.35 } },
 };
 
-export const BentoCard = ({ src, title, description, isComingSoon }) => {
-  const [cursorPosition, setCursorPosition] = useState({ x: 0, y: 0 });
-  const [hoverOpacity, setHoverOpacity] = useState(0);
-  const hoverButtonRef = useRef(null);
+const Features = () => {
+  const sectionRef = useRef(null);
 
-  const handleMouseMove = (event) => {
-    if (!hoverButtonRef.current) return;
-    const rect = hoverButtonRef.current.getBoundingClientRect();
+  useGSAP(
+    () => {
+      gsap.from(".weapon-heading", {
+        opacity: 0,
+        y: 30,
+        duration: 0.8,
+        ease: "power3.out",
+        scrollTrigger: { trigger: ".weapon-heading", start: "top 85%" },
+      });
 
-    setCursorPosition({
-      x: event.clientX - rect.left,
-      y: event.clientY - rect.top,
-    });
-  };
-
-  const handleMouseEnter = () => setHoverOpacity(1);
-  const handleMouseLeave = () => setHoverOpacity(0);
+      gsap.from(".weapon-card", {
+        opacity: 0,
+        y: 50,
+        duration: 0.9,
+        ease: "power3.out",
+        stagger: 0.12,
+        scrollTrigger: { trigger: ".weapon-grid", start: "top 80%" },
+      });
+    },
+    { scope: sectionRef }
+  );
 
   return (
-    <div className="relative size-full">
-      <video
-        src={src}
-        loop
-        muted
-        autoPlay
-        className="absolute left-0 top-0 size-full object-cover object-center"
-      />
-      <div className="relative z-10 flex size-full flex-col justify-between p-5 text-blue-50">
-        <div>
-          <h1 className="bento-title special-font">{title}</h1>
-          {description && (
-            <p className="mt-3 max-w-64 text-xs md:text-base">{description}</p>
-          )}
+    <section
+      id="armas"
+      ref={sectionRef}
+      className="relative bg-black px-6 py-24 md:px-12"
+    >
+      <div className="container mx-auto max-w-6xl">
+        <div className="weapon-heading flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="font-general text-[11px] uppercase tracking-[0.3em] text-blue-100/70">
+              arsenal
+            </p>
+            <h2 className="special-font font-dokdo text-4xl font-black uppercase text-white md:text-5xl">
+              armas principales
+            </h2>
+            <p className="mt-2 max-w-2xl text-blue-100/70 text-lg sm:text-lg">
+              Armas listas para el loop: daño, rol y características clave para
+              cada oleada de Zombies Last Dawn.
+            </p>
+          </div>
+          <div className="text-xs uppercase text-blue-100/70">
+            Datos disponibles offline
+          </div>
         </div>
 
-        {isComingSoon && (
-          <div
-            ref={hoverButtonRef}
-            onMouseMove={handleMouseMove}
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}
-            className="border-hsla relative flex w-fit cursor-pointer items-center gap-1 overflow-hidden rounded-full bg-black px-5 py-2 text-xs uppercase text-white/20"
-          >
-            {/* Radial gradient hover effect */}
-            <div
-              className="pointer-events-none absolute -inset-px opacity-0 transition duration-300"
-              style={{
-                opacity: hoverOpacity,
-                background: `radial-gradient(100px circle at ${cursorPosition.x}px ${cursorPosition.y}px, #656fe288, #00000026)`,
-              }}
-            />
-            <TiLocationArrow className="relative z-20" />
-            <p className="relative z-20">coming soon</p>
-          </div>
-        )}
+        <div className="weapon-grid mt-10 grid gap-6 md:grid-cols-2">
+          {weapons.map((weapon, idx) => (
+            <motion.article
+              key={weapon.name}
+              variants={cardMotion}
+              initial="rest"
+              whileHover="hover"
+              className="weapon-card group relative overflow-hidden rounded-2xl border border-white/10 bg-white/5 p-[1px] shadow-2xl"
+            >
+              <div className="absolute inset-0 overflow-hidden rounded-2xl">
+                <img
+                  src={weapon.image}
+                  alt={weapon.name}
+                  className="h-full w-full object-cover object-center opacity-90 transition duration-700 group-hover:scale-110"
+                  loading="lazy"
+                />
+                <div
+                  className={`absolute inset-0 bg-gradient-to-br ${weapon.gradient} opacity-50 transition duration-500 group-hover:opacity-80`}
+                />
+              </div>
+
+              <div className="relative z-10 flex h-full flex-col gap-4 rounded-2xl bg-black/40 p-6">
+                <div className="flex items-center justify-between text-[11px] uppercase text-blue-100/70">
+                  <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">
+                    {weapon.role}
+                  </span>
+                  <div className="relative flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1">
+                    <span>Daño</span>
+                    <div className="relative h-2 w-20 overflow-hidden rounded-full bg-[#2a1a1a]">
+                      <div
+                        className="absolute inset-y-0 left-0 bg-gradient-to-r from-red-600 via-red-500 to-orange-500"
+                        style={{
+                          width: `${Math.min(100, weapon.damage)}%`,
+                          transition: "width 0.6s ease",
+                        }}
+                      />
+                      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_10%_10%,rgba(255,255,255,0.15),transparent_30%),radial-gradient(circle_at_70%_30%,rgba(255,255,255,0.12),transparent_30%)]" />
+                    </div>
+                    <span className="text-[10px] text-blue-100/60">{weapon.damage}</span>
+                  </div>
+                </div>
+
+                <h3 className="special-font font-dokdo text-2xl sm:text-3xl font-black uppercase text-white drop-shadow-lg">
+                  {weapon.name}
+                </h3>
+
+                <p className="text-base sm:text-lg text-blue-100/85 drop-shadow">{weapon.desc}</p>
+
+                <div className="mt-auto flex flex-wrap gap-2">
+                  {weapon.stats.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full border border-white/10 bg-white/10 px-3 py-1 text-[11px] uppercase text-blue-50"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </motion.article>
+          ))}
+        </div>
       </div>
-    </div>
+    </section>
   );
 };
-
-const Features = () => (
-  <section className="bg-black pb-52">
-    <div className="container mx-auto px-3 md:px-10">
-      <div className="px-5 py-32">
-        <p className="font-circular-web text-lg text-blue-50">
-          Into the Metagame Layer
-        </p>
-        <p className="max-w-md font-circular-web text-lg text-blue-50 opacity-50">
-          Immerse yourself in a rich and ever-expanding universe where a vibrant
-          array of products converge into an interconnected overlay experience
-          on your world.
-        </p>
-      </div>
-
-      <BentoTilt className="border-hsla relative mb-7 h-96 w-full overflow-hidden rounded-md md:h-[65vh]">
-        <BentoCard
-          src="videos/feature-1.mp4"
-          title={
-            <>
-              radia<b>n</b>t
-            </>
-          }
-          description="A cross-platform metagame app, turning your activities across Web2 and Web3 games into a rewarding adventure."
-          isComingSoon
-        />
-      </BentoTilt>
-
-      <div className="grid h-[135vh] w-full grid-cols-2 grid-rows-3 gap-7">
-        <BentoTilt className="bento-tilt_1 row-span-1 md:col-span-1 md:row-span-2">
-          <BentoCard
-            src="videos/feature-2.mp4"
-            title={
-              <>
-                zig<b>m</b>a
-              </>
-            }
-            description="An anime and gaming-inspired NFT collection - the IP primed for expansion."
-            isComingSoon
-          />
-        </BentoTilt>
-
-        <BentoTilt className="bento-tilt_1 row-span-1 ms-32 md:col-span-1 md:ms-0">
-          <BentoCard
-            src="videos/feature-3.mp4"
-            title={
-              <>
-                n<b>e</b>xus
-              </>
-            }
-            description="A gamified social hub, adding a new dimension of play to social interaction for Web3 communities."
-            isComingSoon
-          />
-        </BentoTilt>
-
-        <BentoTilt className="bento-tilt_1 me-14 md:col-span-1 md:me-0">
-          <BentoCard
-            src="videos/feature-4.mp4"
-            title={
-              <>
-                az<b>u</b>l
-              </>
-            }
-            description="A cross-world AI Agent - elevating your gameplay to be more fun and productive."
-            isComingSoon
-          />
-        </BentoTilt>
-
-        <BentoTilt className="bento-tilt_2">
-          <div className="flex size-full flex-col justify-between bg-violet-300 p-5">
-            <h1 className="bento-title special-font max-w-64 text-black">
-              M<b>o</b>re co<b>m</b>ing s<b>o</b>on.
-            </h1>
-
-            <TiLocationArrow className="m-5 scale-[5] self-end" />
-          </div>
-        </BentoTilt>
-
-        <BentoTilt className="bento-tilt_2">
-          <video
-            src="videos/feature-5.mp4"
-            loop
-            muted
-            autoPlay
-            className="size-full object-cover object-center"
-          />
-        </BentoTilt>
-      </div>
-    </div>
-  </section>
-);
 
 export default Features;

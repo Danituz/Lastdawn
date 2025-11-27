@@ -2,9 +2,14 @@ import About from "./components/About";
 import Hero from "./components/Hero";
 import NavBar from "./components/Navbar";
 import Features from "./components/Features";
-import Story from "./components/Story";
-import Contact from "./components/Contact";
+import Map from "./components/Map";
 import Footer from "./components/Footer";
+import Objectives from "./components/Objectives.jsx";
+import Controls from "./components/Controls.jsx";
+import Character from "./components/Character.jsx";
+import Enemies from "./components/Enemies.jsx";
+import News from "./components/News.jsx";
+import Community from "./components/Community.jsx";
 
 function App() {
   return (
@@ -12,9 +17,14 @@ function App() {
       <NavBar />
       <Hero />
       <About />
+      <Character />
+      <Enemies />
       <Features />
-      <Story />
-      <Contact />
+      <Map />
+      <Objectives />
+      <Controls />
+      <News />
+      <Community />
       <Footer />
     </main>
   );
